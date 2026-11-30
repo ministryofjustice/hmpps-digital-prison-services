@@ -55,6 +55,12 @@ describe('permissionsApiClient', () => {
       ).resolves.toEqual(new Set())
     })
 
+    it('should not call api when the prisoner set is empty', () => {
+      fakePermissionsApi.post('/api/high-profile-prisoners').reply(500)
+
+      return expect(permissionsApiRestClient.checkHighProfilePrisonerStatuses([])).resolves.toEqual(new Set())
+    })
+
     it('should propagate error from api', () => {
       fakePermissionsApi.post('/api/high-profile-prisoners').reply(500)
 

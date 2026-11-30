@@ -15,6 +15,9 @@ export default class PermissionsApiRestClient extends RestClient implements Perm
   }
 
   async checkHighProfilePrisonerStatuses(prisonerNumbersToCheck: string[]): Promise<Set<string>> {
+    if (!prisonerNumbersToCheck || prisonerNumbersToCheck.length === 0) {
+      return new Set()
+    }
     const statuses = await this.post<HighProfilePrisonerResponse>(
       {
         path: '/api/high-profile-prisoners',
