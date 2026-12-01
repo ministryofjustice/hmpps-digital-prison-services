@@ -10,8 +10,11 @@
       name: "term",
       value: formValues.term,
       errorMessage: errors | findError('term'),
+      formGroup: {
+        classes: 'govuk-!-width-one-third'
+      },
       label: {
-        text: "Enter name or prison number"
+        text: "Name, prison number or PNC number"
       },
       classes: 'govuk-!-width-full',
       attributes: {
