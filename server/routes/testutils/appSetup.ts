@@ -7,7 +7,9 @@ import nunjucksSetup from '../../utils/nunjucksSetup'
 import errorHandler from '../../errorHandler'
 import type { Services } from '../../services'
 import type { ApplicationInfo } from '../../applicationInfo'
-import { PrisonUser } from '../../interfaces/hmppsUser'
+import type { CaseLoad } from '../../data/interfaces/caseLoad'
+import { Role } from '../../enums/role'
+import type { PrisonUser } from '../../interfaces/hmppsUser'
 
 jest.mock('../../applicationInfo.ts', () => {
   return {
@@ -23,16 +25,28 @@ jest.mock('../../applicationInfo.ts', () => {
   }
 })
 
-export const user = {
-  firstName: 'first',
-  lastName: 'last',
+const caseLoad: CaseLoad = {
+  caseLoadId: 'MDI',
+  description: 'Moorland (HMP & YOI)',
+  type: 'INST',
+  caseloadFunction: 'GENERAL',
+  currentlyActive: true,
+}
+export const user: PrisonUser = {
   userId: 'id',
   userUuid: '11111111-1111-1111-1111-111111111111',
+  staffId: 487023,
   token: 'token',
   username: 'user1',
   displayName: 'First Last',
-  activeCaseLoadId: 'MDI',
-  authSource: 'NOMIS',
+  name: 'First Last',
+  activeCaseLoadId: caseLoad.caseLoadId,
+  activeCaseLoad: caseLoad,
+  caseLoads: [caseLoad],
+  locations: [],
+  showFeedbackBanner: false,
+  userRoles: [`ROLE_${Role.PrisonUser}`],
+  authSource: 'nomis',
 }
 
 export const flashProvider = jest.fn()
