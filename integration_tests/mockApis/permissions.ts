@@ -12,9 +12,9 @@ export default {
     highProfilePrisoners = [],
     prisonerNumbersToCheck,
   }: {
-    highProfilePrisoners: string[]
+    highProfilePrisoners?: string[]
     prisonerNumbersToCheck?: string[] | undefined
-  }): SuperAgentRequest =>
+  } = {}): SuperAgentRequest =>
     stubFor({
       request: {
         method: 'POST',
