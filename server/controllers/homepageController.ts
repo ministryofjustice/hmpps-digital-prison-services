@@ -78,7 +78,7 @@ export default class HomepageController {
       }
       // Else 'global'
       if (!name?.trim()) {
-        req.flash('errors', { text: 'Enter a prisoner’s name or prison number', href: '#name' })
+        req.flash('errors', { text: 'Enter a prisoner’s name, prison number or PNC number', href: '#name' })
         return res.redirect('/')
       }
       return res.redirect(`${config.serviceUrls.digitalPrisons}/global-search/results?searchText=${name}`)
