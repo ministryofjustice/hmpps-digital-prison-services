@@ -27,11 +27,11 @@ export default function routes(services: Services): Router {
   )
 
   const searchController = new SearchController(
+    services.permissionsService,
     services.prisonerSearchService,
     services.globalSearchService,
     services.metricsService,
     services.auditService,
-    services.dataAccess.permissionsApiClientBuilder,
   )
 
   const changeCaseloadController = new ChangeCaseloadController(services.userService)

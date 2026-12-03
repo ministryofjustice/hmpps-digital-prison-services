@@ -1,7 +1,10 @@
 import { ApolloClient, HttpLink, InMemoryCache } from '@apollo/client'
+import { telemetry } from '@ministryofjustice/hmpps-azure-telemetry'
+import { PermissionsService } from '@ministryofjustice/hmpps-prison-permissions-lib'
+import logger from '../../logger'
+import config from '../config'
 import { dataAccess as initDataAccess } from '../data'
 import UserService from './userService'
-import config from '../config'
 import ContentfulService from './contentfulService'
 import EstablishmentRollService from './establishmentRollService'
 import ServiceData from '../controllers/ServiceData'
@@ -19,6 +22,7 @@ export const services = () => {
   const dataAccess = initDataAccess()
   const {
     applicationInfo,
+    hmppsAuthClient,
     prisonApiClientBuilder,
     healthAndMedicationApiClientBuilder,
     prisonerSearchApiClientBuilder,
@@ -54,6 +58,13 @@ export const services = () => {
   const contentfulService = new ContentfulService(apolloClient)
   const dietReportingService = new DietReportingService(healthAndMedicationApiClientBuilder, prisonApiClientBuilder)
   const pdfRenderingService = new PdfRenderingService(gotenbergClient)
+  const permissionsService = PermissionsService.create({
+    permissionsConfig: config.apis.permissionsApi,
+    prisonerSearchConfig: config.apis.prisonerSearchApi,
+    authenticationClient: hmppsAuthClient,
+    logger,
+    telemetryClient: telemetry,
+  })
   const prisonerSearchService = new PrisonerSearchService(prisonerSearchApiClientBuilder)
   const globalSearchService = new GlobalSearchService(prisonerSearchApiClientBuilder)
   const metricsService = new MetricsService()
@@ -70,6 +81,7 @@ export const services = () => {
     dietReportingService,
     establishmentRollService,
     pdfRenderingService,
+    permissionsService,
     prisonerSearchService,
     globalSearchService,
     serviceData,
