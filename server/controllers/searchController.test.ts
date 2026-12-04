@@ -6,7 +6,6 @@ import type PrisonerSearchService from '../services/prisonerSearchService'
 import type GlobalSearchService from '../services/globalSearchService'
 import type MetricsService from '../services/metricsService'
 import type AuditService from '../services/auditService'
-import type { PermissionsApiClient } from '../data/interfaces/permissionsApiClient'
 import type Prisoner from '../data/interfaces/prisoner'
 import type { HmppsError } from '../data/interfaces/hmppsError'
 import type { PrisonUser } from '../interfaces/hmppsUser'
@@ -14,7 +13,7 @@ import type { Pagination } from '../data/interfaces/pagination'
 import { calculateAge } from '../utils/utils'
 import { generateListMetadata, ListMetadata, PrisonerSearchQueryParams } from '../utils/generateListMetadata'
 import auditServiceMock from '../test/mocks/auditServiceMock'
-import { permissionsApiClientMock } from '../test/mocks/permissionsApiClientMock'
+import { permissionsServiceMock } from '../test/mocks/permissionsServiceMock'
 import globalSearchDateValidator from '../utils/globalSearchDateValidator'
 import { Role } from '../enums/role'
 
@@ -36,7 +35,7 @@ describe('SearchController', () => {
   let globalSearchService: jest.Mocked<GlobalSearchService>
   let metricsService: jest.Mocked<MetricsService>
   let auditService: jest.Mocked<AuditService>
-  let permissionsApiClient: jest.Mocked<PermissionsApiClient>
+  const permissionsService = permissionsServiceMock()
 
   beforeEach(() => {
     jest.mocked(globalSearchDateValidator).mockReturnValue([])
@@ -47,14 +46,13 @@ describe('SearchController', () => {
       trackGlobalSearchQuery: jest.fn(),
     } as unknown as jest.Mocked<MetricsService>
     auditService = auditServiceMock()
-    permissionsApiClient = permissionsApiClientMock()
 
     controller = new SearchController(
+      permissionsService,
       prisonerSearchService,
       globalSearchService,
       metricsService,
       auditService,
-      () => permissionsApiClient,
     )
     user = {
       username: 'USER_NAME',
@@ -810,12 +808,12 @@ describe('SearchController', () => {
                 ],
               }),
             )
-            expect(permissionsApiClient.checkHighProfilePrisonerStatuses).not.toHaveBeenCalled()
+            expect(permissionsService.checkHighProfilePrisonerStatuses).not.toHaveBeenCalled()
           })
 
           it('should not hide location of high-profile prisoners in caseloads when enabled', async () => {
             config.features.highProfilePrisonersEnabled = true
-            permissionsApiClient.checkHighProfilePrisonerStatuses.mockResolvedValue(new Set(['G6123VU']))
+            permissionsService.checkHighProfilePrisonerStatuses.mockResolvedValue(new Set(['G6123VU']))
 
             globalSearchService.getResultsForUser.mockResolvedValue({
               content: [prisonerInCaseloads1, prisonerInCaseloads2],
@@ -848,12 +846,12 @@ describe('SearchController', () => {
                 ],
               }),
             )
-            expect(permissionsApiClient.checkHighProfilePrisonerStatuses).toHaveBeenCalledWith(['A1234BC', 'G6123VU'])
+            expect(permissionsService.checkHighProfilePrisonerStatuses).toHaveBeenCalledWith(['A1234BC', 'G6123VU'])
           })
 
           it('should hide location of high-profile prisoners outside caseloads when enabled', async () => {
             config.features.highProfilePrisonersEnabled = true
-            permissionsApiClient.checkHighProfilePrisonerStatuses.mockResolvedValue(new Set(['B2222BB']))
+            permissionsService.checkHighProfilePrisonerStatuses.mockResolvedValue(new Set(['B2222BB']))
 
             globalSearchService.getResultsForUser.mockResolvedValue({
               content: [prisonerInCaseloads1, prisonerOutsideCaseloads1],
@@ -886,12 +884,12 @@ describe('SearchController', () => {
                 ],
               }),
             )
-            expect(permissionsApiClient.checkHighProfilePrisonerStatuses).toHaveBeenCalledWith(['A1234BC', 'B2222BB'])
+            expect(permissionsService.checkHighProfilePrisonerStatuses).toHaveBeenCalledWith(['A1234BC', 'B2222BB'])
           })
 
           it('should throw an error if permissions api returns one', async () => {
             config.features.highProfilePrisonersEnabled = true
-            permissionsApiClient.checkHighProfilePrisonerStatuses.mockRejectedValue(new InternalServerError())
+            permissionsService.checkHighProfilePrisonerStatuses.mockRejectedValue(new InternalServerError())
 
             globalSearchService.getResultsForUser.mockResolvedValue({
               content: [prisonerInCaseloads1, prisonerInCaseloads2, prisonerOutsideCaseloads1],
@@ -912,7 +910,7 @@ describe('SearchController', () => {
             )
 
             expect(res.render).not.toHaveBeenCalled()
-            expect(permissionsApiClient.checkHighProfilePrisonerStatuses).toHaveBeenCalledWith([
+            expect(permissionsService.checkHighProfilePrisonerStatuses).toHaveBeenCalledWith([
               'A1234BC',
               'G6123VU',
               'B2222BB',
