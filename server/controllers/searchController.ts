@@ -1,4 +1,5 @@
 import { AlertFlagLabel, alertFlagLabels } from '@ministryofjustice/hmpps-connect-dps-shared-items'
+import type { PermissionsServiceInterface } from '@ministryofjustice/hmpps-prison-permissions-lib'
 import { Request, Response, RequestHandler } from 'express'
 import logger from '../../logger'
 import config from '../config'
@@ -17,9 +18,7 @@ import {
   shouldShowProfileImage,
   shouldShowUpdateLicenceLink,
 } from '../utils/utils'
-import type { RestClientBuilder } from '../data'
 import { HmppsError } from '../data/interfaces/hmppsError'
-import type { PermissionsApiClient } from '../data/interfaces/permissionsApiClient'
 import Prisoner from '../data/interfaces/prisoner'
 import GlobalSearchService from '../services/globalSearchService'
 import { PrisonUser } from '../interfaces/hmppsUser'
@@ -68,11 +67,11 @@ interface PrisonerSearchResult {
 
 export default class SearchController {
   constructor(
+    private readonly permissionsService: PermissionsServiceInterface,
     private readonly prisonerSearchService: PrisonerSearchService,
     private readonly globalSearchService: GlobalSearchService,
     private readonly metricsService: MetricsService,
     private readonly auditService: AuditService,
-    private readonly permissionsApiClientBuilder: RestClientBuilder<PermissionsApiClient>,
   ) {}
 
   backLinkWhitelist: { [key: string]: string } = { licences: config.serviceUrls.licences }
@@ -318,8 +317,7 @@ export default class SearchController {
     }
 
     const resp = await this.globalSearchService.getResultsForUser(clientToken, globalSearchParams)
-    const permissionsApiClient = this.permissionsApiClientBuilder(clientToken)
-    const results = await this.mapPrisonersToGlobalSearchResults(permissionsApiClient, user, resp.content)
+    const results = await this.mapPrisonersToGlobalSearchResults(user, resp.content)
 
     const paramsForMetadata: GlobalSearchFilterParams = { page: undefined, searchText, referrer, ...filters }
     const listMetadata = generateListMetadata(resp, paramsForMetadata, 'result')
@@ -328,12 +326,11 @@ export default class SearchController {
   }
 
   private async mapPrisonersToGlobalSearchResults(
-    permissionsApiClient: PermissionsApiClient,
     user: PrisonUser,
     prisoners: Prisoner[],
   ): Promise<GlobalSearchResult[]> {
     const highProfilePrisonerNumberSet = config.features.highProfilePrisonersEnabled
-      ? await permissionsApiClient.checkHighProfilePrisonerStatuses(
+      ? await this.permissionsService.checkHighProfilePrisonerStatuses(
           prisoners.map(({ prisonerNumber }) => prisonerNumber),
         )
       : new Set<string>()

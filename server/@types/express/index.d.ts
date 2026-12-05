@@ -1,4 +1,5 @@
-import { PrisonUser } from '../../interfaces/hmppsUser'
+import type { LocalsExtension } from '@ministryofjustice/hmpps-prison-permissions-lib'
+import type { PrisonUser } from '../../interfaces/hmppsUser'
 
 export default {}
 
@@ -26,7 +27,7 @@ export declare global {
       flash(type: string, message: unknown): number
     }
 
-    interface Locals {
+    interface Locals extends LocalsExtension {
       user: PrisonUser
     }
   }
