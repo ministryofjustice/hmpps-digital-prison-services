@@ -16,4 +16,10 @@
   h3 {
     @extend .govuk-heading-s;
   }
+
+  hr {
+    @extend .govuk-section-break;
+    @extend .govuk-section-break--m;
+    @extend .govuk-section-break--visible
+  }
 }
