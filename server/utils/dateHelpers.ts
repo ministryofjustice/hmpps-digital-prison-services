@@ -1,5 +1,4 @@
 import { endOfToday, formatISO, isValid, isWithinInterval, parse, startOfToday, subDays } from 'date-fns'
-import logger from '../../logger'
 
 /**
  * Format a Date object as an ISO-8601 string, rendering only the date part.
@@ -10,14 +9,11 @@ import logger from '../../logger'
  */
 export const formatDateISO = (date: Date): string => {
   if (date === null) return undefined
-
-  let dateStr
   try {
-    dateStr = formatISO(date, { representation: 'date' })
-  } catch (error) {
-    logger.error(`Error: formatDateISO - ${error.message}`)
+    return formatISO(date, { representation: 'date' })
+  } catch {
+    return undefined
   }
-  return dateStr
 }
 
 /**
