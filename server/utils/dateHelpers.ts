@@ -8,7 +8,7 @@ import { endOfToday, formatISO, isValid, isWithinInterval, parse, startOfToday, 
  * @param date
  */
 export const formatDateISO = (date: Date): string => {
-  if (date === null) return undefined
+  if (!date) return undefined
   try {
     return formatISO(date, { representation: 'date' })
   } catch {
