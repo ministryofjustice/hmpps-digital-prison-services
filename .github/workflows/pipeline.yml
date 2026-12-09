@@ -40,11 +40,15 @@ jobs:
     uses: ministryofjustice/hmpps-github-actions/.github/workflows/node_unit_tests.yml@v2 # WORKFLOW_VERSION
     needs: [node_build]
     secrets: inherit
+    with:
+      test-report-continue-on-error: true # publishing report with dorny/test-reporter fails with transient 404s
   node_integration_tests:
     name: node integration tests
     uses: ministryofjustice/hmpps-github-actions/.github/workflows/node_integration_tests.yml@v2 # WORKFLOW_VERSION
     needs: [node_build]
     secrets: inherit
+    with:
+      test-report-continue-on-error: true # publishing report with dorny/test-reporter fails with transient 404s
   helm_lint:
     strategy:
       matrix:
