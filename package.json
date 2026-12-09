@@ -46,7 +46,7 @@
     "@ministryofjustice/hmpps-monitoring": "2.2.0",
     "@ministryofjustice/hmpps-prison-permissions-lib": "6.0.0-beta",
     "@ministryofjustice/hmpps-rest-client": "2.3.0",
-    "@sentry/node": "11.20.0",
+    "@sentry/node": "11.22.0",
     "agentkeepalive": "^4.6.0",
     "body-parser": "^2.4.0",
     "bunyan": "^1.8.15",
