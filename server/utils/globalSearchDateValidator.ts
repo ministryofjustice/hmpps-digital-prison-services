@@ -1,5 +1,6 @@
-import { isBefore, isFuture, isValid, parse } from 'date-fns'
+import { isBefore, isFuture } from 'date-fns'
 import { HmppsError } from '../data/interfaces/hmppsError'
+import { isRealDate } from './dateHelpers'
 
 export default function globalSearchDateValidator(dateOfBirth?: {
   day: string
@@ -7,14 +8,6 @@ export default function globalSearchDateValidator(dateOfBirth?: {
   year: string
 }): HmppsError[] {
   const { day, month, year } = dateOfBirth
-
-  const isRealDate = (date: string): boolean => {
-    const dateFormatPattern = /(\d{1,2})([-/,. ])(\d{1,2})[-/,. ](\d{4})/
-
-    if (!dateFormatPattern.test(date)) return false
-    const separator = date.match(dateFormatPattern)[2]
-    return isValid(parse(date, `dd${separator}MM${separator}yyyy`, new Date()))
-  }
 
   const errors: HmppsError[] = []
   const date = day && month && year ? `${day}/${month}/${year}` : null
@@ -37,14 +30,14 @@ export default function globalSearchDateValidator(dateOfBirth?: {
       { text: 'Enter a date of birth which is a real date', href: '#dobDay' },
       { text: '', href: '#dobError' },
     )
-  }
+  } else {
+    if (isFuture(date)) {
+      errors.push({ text: `Date of birth must be in the past`, href: `#dobDay` }, { text: '', href: '#dobError' })
+    }
 
-  if (isRealDate(date) && isFuture(date)) {
-    errors.push({ text: `Date of birth must be in the past`, href: `#dobDay` }, { text: '', href: '#dobError' })
-  }
-
-  if (isRealDate(date) && isBefore(date, new Date(1900, 0, 1))) {
-    errors.push({ text: `Date of birth must be after 1900`, href: `#dobDay` }, { text: '', href: '#dobError' })
+    if (isBefore(date, new Date(1900, 0, 1))) {
+      errors.push({ text: `Date of birth must be after 1900`, href: `#dobDay` }, { text: '', href: '#dobError' })
+    }
   }
 
   return errors

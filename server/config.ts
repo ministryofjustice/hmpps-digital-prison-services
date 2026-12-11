@@ -20,10 +20,6 @@ const toNumber = (value: string | undefined): number | undefined => {
   return Number.isSafeInteger(result) && result
 }
 
-export const parseDate = (value: string | undefined): number => {
-  return value ? Date.parse(value) : null
-}
-
 export default {
   buildNumber: get('BUILD_NUMBER', '1_0_0', requiredInProduction),
   productId: get('PRODUCT_ID', 'UNASSIGNED', requiredInProduction),

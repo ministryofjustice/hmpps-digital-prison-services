@@ -14,15 +14,7 @@ import {
   userHasAllRoles,
   userHasRoles,
 } from './utils'
-import {
-  formatDate,
-  formatDateISO,
-  formatDateTime,
-  formatTime,
-  isWithinLast3Days,
-  timeFromDate,
-  toUnixTimeStamp,
-} from './dateHelpers'
+import { formatDate, formatDateISO, isWithinLast3Days } from './dateHelpers'
 import config from '../config'
 import { pluralise } from './pluralise'
 import { HmppsError } from '../data/interfaces/hmppsError'
@@ -67,11 +59,7 @@ export default function nunjucksSetup(app: express.Express): void {
   njkEnv.addFilter('asSelectItems', asSelectItem)
   njkEnv.addFilter('formatDate', formatDate)
   njkEnv.addFilter('formatDateISO', formatDateISO)
-  njkEnv.addFilter('formatDateTime', formatDateTime)
-  njkEnv.addFilter('formatTime', formatTime)
   njkEnv.addFilter('formatName', formatName)
-  njkEnv.addFilter('toUnixTimeStamp', toUnixTimeStamp)
-  njkEnv.addFilter('timeFromDate', timeFromDate)
   njkEnv.addFilter('isWithinLast3Days', isWithinLast3Days)
   njkEnv.addFilter('pluralise', pluralise)
   njkEnv.addFilter(
