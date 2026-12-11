@@ -38,20 +38,14 @@ describe('prisonApiClient', () => {
   })
 
   describe('setActiveCaseLoad', () => {
-    it('Should return data from the API', async () => {
-      const caseLoadMock = {
-        caseloadFunction: '',
-        caseLoadId: '',
-        currentlyActive: false,
-        description: 'Moorland',
-        type: '',
-      }
+    it('Should return no data from the API', async () => {
+      const caseLoadMock = { caseLoadId: 'MDI' }
       fakePrisonApi
         .put('/api/users/me/activeCaseLoad')
         .matchHeader('authorization', `Bearer ${token.access_token}`)
-        .reply(200, { body: 'RESPONSE' })
+        .reply(200, {})
       const output = await prisonApiClient.setActiveCaseload(caseLoadMock)
-      expect(output).toEqual({ body: 'RESPONSE' })
+      expect(output).toEqual({})
     })
   })
 

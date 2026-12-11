@@ -1,7 +1,7 @@
-import Service from '@ministryofjustice/hmpps-connect-dps-components/dist/types/Service'
-import Component from '@ministryofjustice/hmpps-connect-dps-components/dist/types/Component'
-import { CaseLoad } from '../server/data/interfaces/caseLoad'
-import { UserToken } from './mockApis/auth'
+import type CaseLoad from '@ministryofjustice/hmpps-connect-dps-components/dist/types/CaseLoad'
+import type Component from '@ministryofjustice/hmpps-connect-dps-components/dist/types/Component'
+import type Service from '@ministryofjustice/hmpps-connect-dps-components/dist/types/Service'
+import type { UserToken } from './mockApis/auth'
 
 declare global {
   namespace Cypress {

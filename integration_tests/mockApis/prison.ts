@@ -2,28 +2,11 @@ import { format } from 'date-fns/format'
 import { subDays } from 'date-fns'
 import type { SuperAgentRequest } from 'superagent'
 import { stubFor, stubPing } from './wiremock'
-import { CaseLoad } from '../../server/data/interfaces/caseLoad'
 import { userDetailsMock } from '../../server/test/mocks/userDetailsMock'
 import { prisonEstablishmentRollSummaryMock } from '../../server/mocks/prisonRollCountSummaryMock'
 
 export default {
   stubPrisonApiPing: (httpStatus = 200): SuperAgentRequest => stubPing('/prison', httpStatus),
-
-  stubUserCaseLoads: (caseLoads: CaseLoad[] = []) => {
-    return stubFor({
-      request: {
-        method: 'GET',
-        urlPattern: `/prison/api/users/me/caseLoads\\?allCaseloads=true`,
-      },
-      response: {
-        status: 200,
-        headers: {
-          'Content-Type': 'application/json;charset=UTF-8',
-        },
-        jsonBody: caseLoads.length > 0 ? caseLoads : [],
-      },
-    })
-  },
 
   stubPrisonRollCountSummary: ({ prisonCode = 'LEI' } = {}) => {
     return stubFor({

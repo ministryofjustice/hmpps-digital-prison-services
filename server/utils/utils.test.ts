@@ -17,11 +17,11 @@ import {
   userHasRoles,
 } from './utils'
 import { HmppsError } from '../data/interfaces/hmppsError'
-import { CaseLoad } from '../data/interfaces/caseLoad'
 import { Role } from '../enums/role'
 import { SelectItem } from '../data/interfaces/selectItem'
 import { PrisonUser } from '../interfaces/hmppsUser'
 import Prisoner from '../data/interfaces/prisoner'
+import { mockCaseload } from '../mocks/caseloadMock'
 
 describe('convert to title case', () => {
   it.each([
@@ -80,19 +80,13 @@ describe('findError', () => {
 
 describe('prisonerBelongsToUsersCaseLoad', () => {
   it('Should return true when the user has a caseload matching the prisoner', () => {
-    const caseLoads: CaseLoad[] = [
-      { caseloadFunction: '', caseLoadId: 'ABC', currentlyActive: false, description: '', type: '' },
-      { caseloadFunction: '', caseLoadId: 'DEF', currentlyActive: false, description: '', type: '' },
-    ]
+    const caseLoads = [mockCaseload('ABC', 'ABC'), mockCaseload('DEF', 'DEF', false)]
 
     expect(prisonerBelongsToUsersCaseLoad('DEF', caseLoads)).toEqual(true)
   })
 
   it('Should return false when the user has a caseload that doesnt match the prisoner', () => {
-    const caseLoads: CaseLoad[] = [
-      { caseloadFunction: '', caseLoadId: 'ABC', currentlyActive: false, description: '', type: '' },
-      { caseloadFunction: '', caseLoadId: 'DEF', currentlyActive: false, description: '', type: '' },
-    ]
+    const caseLoads = [mockCaseload('ABC', 'ABC'), mockCaseload('DEF', 'DEF', false)]
 
     expect(prisonerBelongsToUsersCaseLoad('123', caseLoads)).toEqual(false)
   })

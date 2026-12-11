@@ -1,16 +1,17 @@
 import { ApolloClient, HttpLink, InMemoryCache } from '@apollo/client'
 import { NextFunction, Request, Response } from 'express'
+import type CaseLoad from '@ministryofjustice/hmpps-connect-dps-components/dist/types/CaseLoad'
 import { Role } from '../enums/role'
 import HomepageController from './homepageController'
 import config from '../config'
 import ContentfulService from '../services/contentfulService'
+import { caseloadLEI } from '../mocks/caseloadMock'
+import { prisonEstablishmentRollSummaryMock } from '../mocks/prisonRollCountSummaryMock'
 import { whatsNewPostsMock } from '../mocks/whatsNewPostsMock'
 import { whatsNewDataMock } from '../mocks/whatsNewDataMock'
-import { CaseLoad } from '../data/interfaces/caseLoad'
 import { PrisonUser } from '../interfaces/hmppsUser'
 import defaultServices from '../utils/defaultServices'
 import EstablishmentRollService from '../services/establishmentRollService'
-import { prisonEstablishmentRollSummaryMock } from '../mocks/prisonRollCountSummaryMock'
 import ServiceData from './ServiceData'
 import { WhatsNewData } from '../data/interfaces/whatsNewData'
 import HmppsCache from '../middleware/hmppsCache'
@@ -44,9 +45,7 @@ describe('Homepage Controller', () => {
         user: {
           userRoles: [Role.GlobalSearch],
           staffId,
-          caseLoads: [
-            { caseloadFunction: '', caseLoadId: 'LEI', currentlyActive: true, description: 'Leeds (HMP)', type: '' },
-          ] as CaseLoad[],
+          caseLoads: [caseloadLEI],
           token: 'USER_TOKEN',
           activeCaseLoadId,
         } as PrisonUser,

@@ -1,6 +1,7 @@
 import { Role } from '../../server/enums/role'
 import DietaryRequirementsPage from '../pages/dietaryRequirements'
 import Page from '../pages/page'
+import { caseloadLEI } from '../../server/mocks/caseloadMock'
 
 context('Dietary requirements report', () => {
   beforeEach(() => {
@@ -9,11 +10,7 @@ context('Dietary requirements report', () => {
     cy.task('stubHealthAndMedicationForPrison', 'LEI')
     cy.task('stubHealthAndMedicationFiltersForPrison', 'LEI')
     cy.task('stubLatestArrivalDates')
-    cy.setupComponentsData({
-      caseLoads: [
-        { caseloadFunction: '', caseLoadId: 'LEI', currentlyActive: true, description: 'Leeds (HMP)', type: '' },
-      ],
-    })
+    cy.setupComponentsData({ caseLoads: [caseloadLEI] })
   })
 
   it('Page is visible for mock data', () => {
@@ -179,11 +176,7 @@ context('Dietary requirements report', () => {
       cy.task('stubHealthAndMedicationForPrisonEmptyResults', 'LEI')
       cy.task('stubHealthAndMedicationFiltersForPrison', 'LEI')
       cy.task('stubLatestArrivalDates')
-      cy.setupComponentsData({
-        caseLoads: [
-          { caseloadFunction: '', caseLoadId: 'LEI', currentlyActive: true, description: 'Leeds (HMP)', type: '' },
-        ],
-      })
+      cy.setupComponentsData({ caseLoads: [caseloadLEI] })
     })
 
     it('Shows filter sidebar and no results message inline when filters return zero results', () => {
