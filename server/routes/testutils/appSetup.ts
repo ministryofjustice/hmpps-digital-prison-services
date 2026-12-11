@@ -7,9 +7,9 @@ import nunjucksSetup from '../../utils/nunjucksSetup'
 import errorHandler from '../../errorHandler'
 import type { Services } from '../../services'
 import type { ApplicationInfo } from '../../applicationInfo'
-import type { CaseLoad } from '../../data/interfaces/caseLoad'
 import { Role } from '../../enums/role'
 import type { PrisonUser } from '../../interfaces/hmppsUser'
+import { caseloadMDI } from '../../mocks/caseloadMock'
 
 jest.mock('../../applicationInfo.ts', () => {
   return {
@@ -25,13 +25,7 @@ jest.mock('../../applicationInfo.ts', () => {
   }
 })
 
-const caseLoad: CaseLoad = {
-  caseLoadId: 'MDI',
-  description: 'Moorland (HMP & YOI)',
-  type: 'INST',
-  caseloadFunction: 'GENERAL',
-  currentlyActive: true,
-}
+const caseLoad = caseloadMDI
 export const user: PrisonUser = {
   userId: 'id',
   userUuid: '11111111-1111-1111-1111-111111111111',

@@ -1,9 +1,10 @@
 import type { Request, Response } from 'express'
+import type CaseLoad from '@ministryofjustice/hmpps-connect-dps-components/dist/types/CaseLoad'
 import logger from '../../logger'
 import ChangeCaseloadController from './changeCaseloadController'
 import { UserService } from '../services'
-import { CaseLoad } from '../data/interfaces/caseLoad'
 import config from '../config'
+import { mockCaseload } from '../mocks/caseloadMock'
 
 jest.mock('../../logger')
 
@@ -11,9 +12,10 @@ describe('ChangeCaseloadController', () => {
   let controller: ChangeCaseloadController
   let userService: UserService
 
-  const kirkham = { caseLoadId: 'KMI', description: 'Kirkham' } as CaseLoad
-  const moorland = { caseLoadId: 'MDI', description: 'Moorland' } as CaseLoad
-  const styal = { caseLoadId: 'STI', description: 'Styal' } as CaseLoad
+  const kirkham = mockCaseload('KMI', 'Kirkham')
+  const moorland = mockCaseload('MDI', 'Moorland')
+  const styal = mockCaseload('STI', 'Styal')
+
   const caseloads = [kirkham, moorland]
 
   const makeReq = ({
@@ -193,7 +195,6 @@ describe('ChangeCaseloadController', () => {
 
       expect(userService.setActiveCaseload).toHaveBeenCalledWith('token', {
         caseLoadId: moorland.caseLoadId,
-        description: moorland.description,
       })
       expect(res.redirect).toHaveBeenCalledWith(expectedRedirect)
     })

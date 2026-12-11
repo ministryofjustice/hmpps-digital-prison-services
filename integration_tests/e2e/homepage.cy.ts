@@ -2,16 +2,13 @@ import Page from '../pages/page'
 import IndexPage from '../pages'
 import { Role } from '../../server/enums/role'
 import { prisonEstablishmentRollSummaryMock } from '../../server/mocks/prisonRollCountSummaryMock'
+import { caseloadLEI, caseloadMDI } from '../../server/mocks/caseloadMock'
 
 context('Homepage (with FE Components services)', () => {
   beforeEach(() => {
     cy.task('reset')
     cy.setupUserAuth({ roles: ['ROLE_PRISON', `ROLE_${Role.GlobalSearch}`] })
-    cy.setupComponentsData({
-      caseLoads: [
-        { caseloadFunction: '', caseLoadId: 'LEI', currentlyActive: true, description: 'Leeds (HMP)', type: '' },
-      ],
-    })
+    cy.setupComponentsData({ caseLoads: [caseloadLEI] })
     cy.task('stubWhatsNewPosts')
     cy.task('stubOutageBanner')
     cy.task('stubPrisonRollCountSummary')
@@ -156,11 +153,7 @@ context('Homepage - no active caseload', () => {
   beforeEach(() => {
     cy.task('reset')
     cy.setupUserAuth({ roles: ['ROLE_PRISON', `ROLE_${Role.GlobalSearch}`] })
-    cy.setupComponentsData({
-      caseLoads: [
-        { caseloadFunction: '', caseLoadId: 'MDI', currentlyActive: false, description: 'Moorland (HMP)', type: '' },
-      ],
-    })
+    cy.setupComponentsData({ caseLoads: [caseloadMDI] })
     cy.task('stubPrisonRollCountSummary', { prisonCode: 'MDI' })
     cy.task('stubWhatsNewPosts')
     cy.task('stubOutageBanner')
@@ -195,15 +188,7 @@ context('Homepage (without FE Components services)', () => {
   beforeEach(() => {
     cy.task('reset')
     cy.setupUserAuth({ roles: ['ROLE_PRISON', `ROLE_${Role.GlobalSearch}`] })
-    cy.task('stubUserCaseLoads', [
-      {
-        caseLoadId: 'LEI',
-        currentlyActive: true,
-        description: '',
-        type: '',
-        caseloadFunction: '',
-      },
-    ])
+    cy.task('stubUserCaseLoads', [caseloadLEI])
     cy.task('stubPrisonRollCountSummary')
     cy.task('stubWhatsNewPosts')
     cy.task('stubOutageBanner')

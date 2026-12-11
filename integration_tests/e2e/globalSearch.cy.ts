@@ -4,26 +4,15 @@ import GlobalSearchResults from '../pages/globalSearchResults'
 import type Prisoner from '../../server/data/interfaces/prisoner'
 import { Role } from '../../server/enums/role'
 import { prisonerMockDataA } from '../mockApis/prisonerSearch'
+import { caseloadLEI, caseloadMDI } from '../../server/mocks/caseloadMock'
 
 context('Global search', () => {
   context('Without the global search role', () => {
     beforeEach(() => {
       cy.task('reset')
       cy.setupUserAuth({ roles: ['ROLE_PRISON'] })
-      cy.setupComponentsData({
-        caseLoads: [
-          { caseloadFunction: '', caseLoadId: 'LEI', currentlyActive: true, description: 'Leeds (HMP)', type: '' },
-        ],
-      })
-      cy.task('stubUserCaseLoads', [
-        {
-          caseLoadId: 'LEI',
-          currentlyActive: true,
-          description: '',
-          type: '',
-          caseloadFunction: '',
-        },
-      ])
+      cy.setupComponentsData({ caseLoads: [caseloadLEI] })
+      cy.task('stubUserCaseLoads', [caseloadLEI])
       cy.task('stubLocationSearch', { prisonId: 'LEI' })
     })
 
@@ -76,21 +65,8 @@ context('Global search', () => {
 
     beforeEach(() => {
       // user has LEI (active) and MDI caseloads
-      cy.setupComponentsData({
-        caseLoads: [
-          { caseloadFunction: '', caseLoadId: 'LEI', currentlyActive: true, description: 'Leeds (HMP)', type: '' },
-          { caseloadFunction: '', caseLoadId: 'MDI', currentlyActive: false, description: 'Moorland', type: '' },
-        ],
-      })
-      cy.task('stubUserCaseLoads', [
-        {
-          caseLoadId: 'LEI',
-          currentlyActive: true,
-          description: '',
-          type: '',
-          caseloadFunction: '',
-        },
-      ])
+      cy.setupComponentsData({ caseLoads: [caseloadLEI, caseloadMDI] })
+      cy.task('stubUserCaseLoads', [caseloadLEI, caseloadMDI])
       cy.task('stubGlobalSearch', { prisoners })
       cy.task('stubCheckHighProfilePrisoners', {
         prisonerNumbersToCheck: prisoners.map(prisoner => prisoner.prisonerNumber),

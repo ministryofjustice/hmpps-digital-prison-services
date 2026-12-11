@@ -1,25 +1,18 @@
 import type CaseLoad from '@ministryofjustice/hmpps-connect-dps-components/dist/types/CaseLoad'
 import type Service from '@ministryofjustice/hmpps-connect-dps-components/dist/types/Service'
 import { stubFor } from './wiremock'
+import { caseloadLEI } from '../../server/mocks/caseloadMock'
 
 export default {
-  stubFeComponents: (
-    options: {
-      caseLoads?: CaseLoad[]
-      services?: Service[]
-      residentialLocationsActive?: boolean
-    } = {},
-  ) => {
-    const caseLoads = options.caseLoads || [
-      {
-        caseLoadId: 'LEI',
-        currentlyActive: true,
-        description: 'Leeds (HMP)',
-        type: '',
-        caseloadFunction: '',
-      },
-    ]
-
+  stubFeComponents: ({
+    caseLoads = [caseloadLEI],
+    services,
+    residentialLocationsActive,
+  }: {
+    caseLoads?: CaseLoad[]
+    services?: Service[]
+    residentialLocationsActive?: boolean
+  } = {}) => {
     return stubFor({
       request: {
         method: 'GET',
@@ -36,7 +29,7 @@ export default {
           meta: {
             caseLoads,
             activeCaseLoad: caseLoads.find(caseLoad => caseLoad.currentlyActive),
-            services: options.services || [
+            services: services ?? [
               {
                 id: 'check-my-diary',
                 heading: 'Check my diary',
@@ -56,7 +49,7 @@ export default {
                 heading: 'Residential Locations',
                 description: 'Manage residential locations.',
                 href: 'http://localhost:3001/locations',
-                navEnabled: options.residentialLocationsActive,
+                navEnabled: residentialLocationsActive,
               },
             ],
           },

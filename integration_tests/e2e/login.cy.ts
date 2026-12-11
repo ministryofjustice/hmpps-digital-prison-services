@@ -1,19 +1,12 @@
 import IndexPage from '../pages/index'
 import AuthSignInPage from '../pages/authSignIn'
 import Page from '../pages/page'
+import { caseloadLEI } from '../../server/mocks/caseloadMock'
 
 context('SignIn', () => {
   beforeEach(() => {
     cy.task('reset')
-    cy.task('stubUserCaseLoads', [
-      {
-        caseLoadId: 'LEI',
-        currentlyActive: true,
-        description: '',
-        type: '',
-        caseloadFunction: '',
-      },
-    ])
+    cy.task('stubUserCaseLoads', [caseloadLEI])
     cy.task('stubUserLocations')
     cy.task('stubWhatsNewPosts')
     cy.task('stubOutageBanner')

@@ -1,5 +1,4 @@
-import { Readable } from 'stream'
-import { CaseLoad } from './interfaces/caseLoad'
+import type { Readable } from 'node:stream'
 import { LatestArrivalDateInfo } from './interfaces/latestArrivalDateInfo'
 import config from '../config'
 import PrisonRollCount from './interfaces/prisonRollCount'
@@ -12,8 +11,8 @@ export default class PrisonApiRestClient extends RestClient implements PrisonApi
     super('Prison API', config.apis.prisonApi, token)
   }
 
-  setActiveCaseload(caseLoad: CaseLoad): Promise<Record<string, string>> {
-    return this.put<Record<string, string>>({ path: '/api/users/me/activeCaseLoad', data: caseLoad }, this.token)
+  setActiveCaseload(caseLoad: { caseLoadId: string }): Promise<void> {
+    return this.put<void>({ path: '/api/users/me/activeCaseLoad', data: caseLoad }, this.token)
   }
 
   getPrisonRollCountSummary(prisonId: string): Promise<EstablishmentRollSummary> {
