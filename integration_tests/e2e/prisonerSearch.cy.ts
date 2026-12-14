@@ -1,25 +1,14 @@
 import Page from '../pages/page'
 import PrisonerSearch from '../pages/prisonerSearch'
 import { prisonerMockDataA } from '../mockApis/prisonerSearch'
+import { caseloadLEI } from '../../server/mocks/caseloadMock'
 
 context('Prisoner search', () => {
   beforeEach(() => {
     cy.task('reset')
     cy.setupUserAuth({ roles: ['ROLE_PRISON'] })
-    cy.setupComponentsData({
-      caseLoads: [
-        { caseloadFunction: '', caseLoadId: 'LEI', currentlyActive: true, description: 'Leeds (HMP)', type: '' },
-      ],
-    })
-    cy.task('stubUserCaseLoads', [
-      {
-        caseLoadId: 'LEI',
-        currentlyActive: true,
-        description: '',
-        type: '',
-        caseloadFunction: '',
-      },
-    ])
+    cy.setupComponentsData({ caseLoads: [caseloadLEI] })
+    cy.task('stubUserCaseLoads', [caseloadLEI])
     cy.task('stubLocationSearch', { prisonId: 'LEI' })
     cy.signIn({ redirectPath: '/prisoner-search' })
   })

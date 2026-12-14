@@ -1,6 +1,6 @@
-import { UUID } from 'crypto'
-import { CaseLoad } from '../data/interfaces/caseLoad'
-import { LocationViewModel } from '../services/interfaces/LocationViewModel'
+import type { UUID } from 'node:crypto'
+import type CaseLoad from '@ministryofjustice/hmpps-connect-dps-components/dist/types/CaseLoad'
+import type { LocationViewModel } from '../services/interfaces/LocationViewModel'
 
 export type AuthSource = 'nomis' | 'delius' | 'external' | 'azuread'
 

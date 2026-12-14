@@ -1,6 +1,5 @@
 import UserService from './userService'
 import PrisonApiRestClient from '../data/prisonApiClient'
-import { CaseLoad } from '../data/interfaces/caseLoad'
 import LocationsInsidePrisonRestApiClient from '../data/locationsInsidePrisonRestApiClient'
 import PrisonHierarchyDto from '../data/interfaces/prisonHierarchyDto'
 import { LocationViewModel } from './interfaces/LocationViewModel'
@@ -67,7 +66,7 @@ describe('User service', () => {
 
   describe('setActiveCaseload', () => {
     it('makes call to set active case load', async () => {
-      const caseLoad = { caseLoadId: 'MDI' } as CaseLoad
+      const caseLoad = { caseLoadId: 'MDI' }
       await userService.setActiveCaseload(token, caseLoad)
 
       expect(prisonApiClient.setActiveCaseload).toHaveBeenCalledWith(caseLoad)
@@ -76,9 +75,7 @@ describe('User service', () => {
     it('propagates error', async () => {
       prisonApiClient.setActiveCaseload.mockRejectedValue(new Error('some error'))
 
-      await expect(userService.setActiveCaseload(token, { caseLoadId: 'MDI' } as CaseLoad)).rejects.toEqual(
-        new Error('some error'),
-      )
+      await expect(userService.setActiveCaseload(token, { caseLoadId: 'MDI' })).rejects.toEqual(new Error('some error'))
     })
   })
 })
