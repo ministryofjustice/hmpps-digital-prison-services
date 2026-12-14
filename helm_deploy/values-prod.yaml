@@ -32,6 +32,7 @@ generic-service:
     LICENCES_URL: https://licences.prison.service.justice.gov.uk
     LOCATIONS_INSIDE_PRISON_API_URL: https://locations-inside-prison-api.hmpps.service.justice.gov.uk
     PERMISSIONS_API_URL: https://permissions-api.hmpps.service.justice.gov.uk
+    MANAGE_USERS_API_URL: https://manage-users-api.hmpps.service.justice.gov.uk
 
     # Service URLs
     CHECK_MY_DIARY_URL: https://checkmydiary.service.justice.gov.uk?fromDPS=true

@@ -55,7 +55,7 @@ export default class ChangeCaseloadController {
         })
       }
 
-      await this.userService.setActiveCaseload(token, caseloadToSet)
+      await this.userService.setActiveCaseload(token, { caseLoadId: caseloadToSet.caseLoadId })
 
       if (caseloadChanged === 'true' && previousCaseLoadId && previousCaseLoadId !== caseloadToSet.caseLoadId) {
         const redirectUrl = new URL(backUrl, config.domain)

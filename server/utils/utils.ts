@@ -1,7 +1,7 @@
 import { parse, differenceInMonths } from 'date-fns'
 import path from 'path'
 import fs from 'fs'
-import { CaseLoad } from '../data/interfaces/caseLoad'
+import type CaseLoad from '@ministryofjustice/hmpps-connect-dps-components/dist/types/CaseLoad'
 import { HmppsError } from '../data/interfaces/hmppsError'
 import { SelectItem } from '../data/interfaces/selectItem'
 import logger from '../../logger'

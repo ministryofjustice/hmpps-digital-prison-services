@@ -12,6 +12,7 @@ import type { PrisonUser } from '../interfaces/hmppsUser'
 import type { Pagination } from '../data/interfaces/pagination'
 import { calculateAge } from '../utils/utils'
 import { generateListMetadata, ListMetadata, PrisonerSearchQueryParams } from '../utils/generateListMetadata'
+import { caseloadLEI } from '../mocks/caseloadMock'
 import auditServiceMock from '../test/mocks/auditServiceMock'
 import { permissionsServiceMock } from '../test/mocks/permissionsServiceMock'
 import globalSearchDateValidator from '../utils/globalSearchDateValidator'
@@ -58,8 +59,8 @@ describe('SearchController', () => {
       username: 'USER_NAME',
       userId: '123',
       userRoles: [Role.GlobalSearch, Role.LicencesVary, Role.LicencesReadOnly],
-      caseLoads: [{ caseLoadId: 'LEI' }],
-      activeCaseLoad: { caseLoadId: 'LEI', description: 'Leeds' },
+      caseLoads: [caseloadLEI],
+      activeCaseLoad: caseloadLEI,
       locations: [{ value: 'LEI-A', text: 'A' }],
     } as PrisonUser
   })

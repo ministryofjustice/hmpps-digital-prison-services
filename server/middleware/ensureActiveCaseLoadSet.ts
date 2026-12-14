@@ -1,8 +1,8 @@
-import { RequestHandler } from 'express'
+import type { RequestHandler } from 'express'
+import type CaseLoad from '@ministryofjustice/hmpps-connect-dps-components/dist/types/CaseLoad'
 import logger from '../../logger'
-import UserService from '../services/userService'
-import { CaseLoad } from '../data/interfaces/caseLoad'
-import { HmppsUser } from '../interfaces/hmppsUser'
+import type { HmppsUser } from '../interfaces/hmppsUser'
+import type UserService from '../services/userService'
 
 export function ensureActiveCaseLoadSet(userService: UserService): RequestHandler {
   return async (_req, res, next) => {
@@ -38,7 +38,7 @@ async function getActiveCaseload(
   const potentialCaseLoad = caseloads.find(cl => cl.caseLoadId !== '___')
   if (potentialCaseLoad) {
     logger.warn(`No active caseload set for user: ${user.username}: setting to ${potentialCaseLoad.caseLoadId}`)
-    await userService.setActiveCaseload(user.token, potentialCaseLoad)
+    await userService.setActiveCaseload(user.token, { caseLoadId: potentialCaseLoad.caseLoadId })
 
     return potentialCaseLoad
   }

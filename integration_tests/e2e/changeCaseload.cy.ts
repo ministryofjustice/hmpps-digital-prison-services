@@ -1,14 +1,12 @@
 import ChangeCaseloadPage from '../pages/changeCaseload'
 import Page from '../pages/page'
+import { mockCaseload } from '../../server/mocks/caseloadMock'
 
 context('Change Caseload Page', () => {
   beforeEach(() => {
     cy.task('reset')
     cy.setupUserAuth({ roles: ['ROLE_PRISON'] })
-    const caseLoads = [
-      { caseloadFunction: '', caseLoadId: 'KMI', currentlyActive: true, description: 'Kirkham (KMI)', type: '' },
-      { caseloadFunction: '', caseLoadId: 'MDI', currentlyActive: false, description: 'Moorland (MDI)', type: '' },
-    ]
+    const caseLoads = [mockCaseload('KMI', 'Kirkham (KMI)'), mockCaseload('MDI', 'Moorland (MDI)', false)]
     cy.setupComponentsData({ caseLoads })
     cy.task('stubSetActiveCaseload')
     cy.signIn({ redirectPath: '/change-caseload' })

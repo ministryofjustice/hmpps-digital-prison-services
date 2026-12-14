@@ -1,4 +1,3 @@
-import { CaseLoad } from '../data/interfaces/caseLoad'
 import { SystemTokenRestClientBuilder, RestClientBuilder } from '../data'
 import { PrisonApiClient } from '../data/interfaces/prisonApiClient'
 import { LocationsInsidePrisonApiClient } from '../data/interfaces/locationsInsidePrisonApiClient'
@@ -22,7 +21,7 @@ export default class UserService {
     return locationsAsViewModels(withoutLevelZero, prisonId)
   }
 
-  setActiveCaseload(token: string, caseLoad: CaseLoad): Promise<Record<string, string>> {
+  setActiveCaseload(token: string, caseLoad: { caseLoadId: string }): Promise<void> {
     return this.prisonApiClientBuilder(token).setActiveCaseload(caseLoad)
   }
 }

@@ -2,6 +2,7 @@ import { defineConfig } from 'cypress'
 import { resetStubs } from './integration_tests/mockApis/wiremock'
 import auth from './integration_tests/mockApis/auth'
 import tokenVerification from './integration_tests/mockApis/tokenVerification'
+import manageUsers from './integration_tests/mockApis/manageUsers'
 import prison from './integration_tests/mockApis/prison'
 import locationsInsidePrison from './integration_tests/mockApis/locationsInsidePrison'
 import contentful from './integration_tests/mockApis/contentful'
@@ -31,6 +32,7 @@ export default defineConfig({
         reset: resetStubs,
         ...auth,
         ...tokenVerification,
+        ...manageUsers,
         ...prison,
         ...prisonerSearch,
         ...locationsInsidePrison,
