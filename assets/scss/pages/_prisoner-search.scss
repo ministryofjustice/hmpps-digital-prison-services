@@ -58,6 +58,11 @@
     background-color: govuk.govuk-functional-colour(template-background);
   }
 
+  &__search-input {
+    max-width: 631px;
+    width: 100%;
+  }
+
   &__alerts {
     @include govuk.govuk-media-query($from: mobile) {
       display: flex;
