@@ -223,7 +223,7 @@ describe('Homepage Controller', () => {
 
       expect(req.flash).toHaveBeenCalledWith('errors', {
         href: '#name',
-        text: 'Enter a prisoner’s name, prison number or PNC number',
+        text: 'Enter a prisoner’s name, prison number, PNC number or CRO number',
       })
       expect(res.redirect).toHaveBeenCalledWith('/')
     })

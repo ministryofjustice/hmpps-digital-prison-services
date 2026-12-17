@@ -35,7 +35,7 @@
                 <div class="govuk-form-group govuk-form-group--inline govuk-!-margin-bottom-3">
                     {{ govukInput({
                         label: {
-                            text: "Name, prison number or PNC number"
+                            text: "Name, prison number, PNC number or CRO number"
                         },
                         id: "name",
                         name: "name",
@@ -49,7 +49,7 @@
                         formGroup: {
                             classes: "govuk-form-group__item"
                         },
-                        classes: "hmpps-width-20",
+                        classes: "govuk-input--width-30",
                         errorMessage: errors | findError('name')
                     }) }}
                     {{ govukSelect({
