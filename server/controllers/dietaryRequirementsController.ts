@@ -11,7 +11,6 @@ import {
 import DietReportingService from '../services/dietReportingService'
 import PdfRenderingService from '../services/pdfRenderingService'
 import AuditService from '../services/auditService'
-import config from '../config'
 
 export default class DietaryRequirementsController {
   constructor(
@@ -85,13 +84,12 @@ export default class DietaryRequirementsController {
         requestId: req.id,
       })
 
-      const isNewFiltersEnabled = config.features.locationAndRecentArrivalFilters
       const filterOptions = {
         foodAllergies: toCheckbox(filters.foodAllergies, queryParams.foodAllergies),
         personalisedDietaryRequirements: toCheckbox(filters.personalisedDietaryRequirements, queryParams.personalDiet),
         medicalDietaryRequirements: toCheckbox(filters.medicalDietaryRequirements, queryParams.medicalDiet),
-        topLocationLevel: isNewFiltersEnabled ? toCheckbox(filters.topLocationLevel, queryParams.topLocationLevel) : [],
-        recentArrival: (isNewFiltersEnabled ? (filters.recentArrival ?? []) : []).map(f => ({
+        topLocationLevel: toCheckbox(filters.topLocationLevel, queryParams.topLocationLevel),
+        recentArrival: (filters.recentArrival ?? []).map(f => ({
           ...f,
           checked: queryParams?.recentArrival ? f.value === 'ARRIVED_LAST_3_DAYS' : undefined,
         })),
@@ -111,7 +109,8 @@ export default class DietaryRequirementsController {
           queryParams.personalDiet ||
           queryParams.medicalDiet ||
           queryParams.foodAllergies ||
-          (isNewFiltersEnabled && (queryParams.topLocationLevel || queryParams.recentArrival)),
+          queryParams.topLocationLevel ||
+          queryParams.recentArrival,
         clearAllQuery: mapToQueryString({
           nameAndNumber: req.query.nameAndNumber as string,
           location: req.query.location as string,
@@ -180,7 +179,6 @@ export default class DietaryRequirementsController {
       ])
       const datetime = format(new Date(), `cccc d MMMM yyyy 'at' HH:mm`)
 
-      const isNewFiltersEnabled = config.features.locationAndRecentArrivalFilters
       const getAppliedFilters = (applied: string[], available: { value: string; name: string }[]) =>
         applied?.map(value => available?.find(f => f.value === value)?.name).filter(Boolean) ?? []
 
@@ -194,13 +192,10 @@ export default class DietaryRequirementsController {
         footer: { datetime },
         content: {
           content: resp.content.map(this.formatPrisoner),
-          recentArrivalFilters:
-            isNewFiltersEnabled && queryParams.recentArrival
-              ? [filters.recentArrival?.find(f => f.value === 'ARRIVED_LAST_3_DAYS')?.name].filter(Boolean)
-              : [],
-          locationFilters: isNewFiltersEnabled
-            ? getAppliedFilters(queryParams.topLocationLevel, filters.topLocationLevel)
+          recentArrivalFilters: queryParams.recentArrival
+            ? [filters.recentArrival?.find(f => f.value === 'ARRIVED_LAST_3_DAYS')?.name].filter(Boolean)
             : [],
+          locationFilters: getAppliedFilters(queryParams.topLocationLevel, filters.topLocationLevel),
           personalisedDietFilters: getAppliedFilters(queryParams.personalDiet, filters.personalisedDietaryRequirements),
           medicalDietFilters: getAppliedFilters(queryParams.medicalDiet, filters.medicalDietaryRequirements),
           foodAllergiesFilters: getAppliedFilters(queryParams.foodAllergies, filters.foodAllergies),
@@ -242,13 +237,12 @@ function buildQueryString(
   queryParams: DietaryRequirementsQueryParams,
   overrides: Record<string, string | string[] | boolean | number> = {},
 ) {
-  const { locationAndRecentArrivalFilters: isNewFiltersEnabled } = config.features
   return mapToQueryString({
     personalDiet: queryParams.personalDiet,
     medicalDiet: queryParams.medicalDiet,
     foodAllergies: queryParams.foodAllergies,
-    topLocationLevel: isNewFiltersEnabled ? queryParams.topLocationLevel : null,
-    recentArrival: isNewFiltersEnabled && queryParams.recentArrival ? 'true' : null,
+    topLocationLevel: queryParams.topLocationLevel,
+    recentArrival: queryParams.recentArrival ? 'true' : null,
     nameAndNumber: queryParams.nameAndNumber,
     location: queryParams.location,
     showAll: queryParams.showAll,
@@ -258,7 +252,6 @@ function buildQueryString(
 
 function parseQueryParams(req: Request): DietaryRequirementsQueryParams {
   const { nameAndNumber, location, page, showAll } = req.query
-  const isNewFiltersEnabled = config.features.locationAndRecentArrivalFilters
   const getArray = (paramName: string): string[] => {
     const param = req.query[paramName]
     if (Array.isArray(param)) return param as string[]
@@ -272,10 +265,8 @@ function parseQueryParams(req: Request): DietaryRequirementsQueryParams {
     ...(req.query.personalDiet && { personalDiet: getArray('personalDiet') }),
     ...(req.query.medicalDiet && { medicalDiet: getArray('medicalDiet') }),
     ...(req.query.foodAllergies && { foodAllergies: getArray('foodAllergies') }),
-    ...(isNewFiltersEnabled && {
-      ...(req.query.topLocationLevel && { topLocationLevel: getArray('topLocationLevel') }),
-      ...(req.query.recentArrival && { recentArrival: Boolean(req.query.recentArrival) }),
-    }),
+    ...(req.query.topLocationLevel && { topLocationLevel: getArray('topLocationLevel') }),
+    ...(req.query.recentArrival && { recentArrival: Boolean(req.query.recentArrival) }),
     ...(showAll && { showAll: Boolean(showAll) }),
   }
 }
@@ -284,15 +275,13 @@ async function fetchFacetedFilters(
   queryParams: DietaryRequirementsQueryParams,
   fetcher: (constraints?: Record<string, string[]>) => Promise<HealthAndMedicationFilters>,
 ): Promise<HealthAndMedicationFilters> {
-  const isNewFiltersEnabled = config.features.locationAndRecentArrivalFilters
   const dietary = {
     ...(queryParams.personalDiet && { personalisedDietaryRequirements: queryParams.personalDiet }),
     ...(queryParams.medicalDiet && { medicalDietaryRequirements: queryParams.medicalDiet }),
     ...(queryParams.foodAllergies && { foodAllergies: queryParams.foodAllergies }),
   }
-  const location =
-    isNewFiltersEnabled && queryParams.topLocationLevel ? { topLocationLevel: queryParams.topLocationLevel } : {}
-  const recentArrival = isNewFiltersEnabled && queryParams.recentArrival ? { recentArrival: ['true'] } : {}
+  const location = queryParams.topLocationLevel ? { topLocationLevel: queryParams.topLocationLevel } : {}
+  const recentArrival = queryParams.recentArrival ? { recentArrival: ['true'] } : {}
 
   const [full, forDietary, forLocation, forRecentArrival] = await Promise.all([
     fetcher(),

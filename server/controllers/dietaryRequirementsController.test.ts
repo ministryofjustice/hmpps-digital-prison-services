@@ -17,7 +17,6 @@ jest.mock('../config')
 const mockConfig = jest.mocked(config)
 mockConfig.features = {
   ...mockConfig.features,
-  locationAndRecentArrivalFilters: true,
 }
 
 describe('DietaryRequirementsController', () => {
