@@ -47,9 +47,7 @@ export default function routes(services: Services): Router {
   }
 
   // API routes
-  if (config.features.prisonerSearchEnabled) {
-    router.get('/api/prisoner/:prisonerNumber/image/data', commonApiRoutes.prisonerImage)
-  }
+  router.get('/api/prisoner/:prisonerNumber/image/data', commonApiRoutes.prisonerImage)
 
   // Page routes
   router.get('/', homepageController.displayHomepage())
@@ -58,12 +56,10 @@ export default function routes(services: Services): Router {
   router.use('/whats-new', whatsNewRouter(services))
   router.use('/dietary-requirements', dietaryRequirementsRouter(services))
 
-  if (config.features.prisonerSearchEnabled) {
-    router.get('/prisoner-search', searchController.localSearch().get())
-    router.post('/prisoner-search', searchController.localSearch().post())
-    router.get('/global-search', ensureGlobalSearchUser, searchController.globalSearch().get())
-    router.get('/global-search/results', ensureGlobalSearchUser, searchController.globalSearch().results.get())
-  }
+  router.get('/prisoner-search', searchController.localSearch().get())
+  router.post('/prisoner-search', searchController.localSearch().post())
+  router.get('/global-search', ensureGlobalSearchUser, searchController.globalSearch().get())
+  router.get('/global-search/results', ensureGlobalSearchUser, searchController.globalSearch().results.get())
 
   router.get('/change-caseload', changeCaseloadController.get())
   router.post('/change-caseload', changeCaseloadController.post())

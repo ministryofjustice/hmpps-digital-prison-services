@@ -44,8 +44,7 @@ export default class HealthAndMedicationRestApiClient extends RestClient impleme
   }
 
   private filtersFromQuery(query: DietaryRequirementsQueryParams) {
-    const hasNewFilters =
-      config.features.locationAndRecentArrivalFilters && (query.topLocationLevel || query.recentArrival)
+    const hasNewFilters = query.topLocationLevel || query.recentArrival
     const hasLegacyFilters = query.medicalDiet || query.personalDiet || query.foodAllergies
 
     if (hasNewFilters || hasLegacyFilters) {
@@ -53,8 +52,8 @@ export default class HealthAndMedicationRestApiClient extends RestClient impleme
         foodAllergies: query.foodAllergies,
         medicalDietaryRequirements: query.medicalDiet,
         personalisedDietaryRequirements: query.personalDiet,
-        topLocationLevel: config.features.locationAndRecentArrivalFilters ? query.topLocationLevel : undefined,
-        recentArrival: config.features.locationAndRecentArrivalFilters ? query.recentArrival : undefined,
+        topLocationLevel: query.topLocationLevel,
+        recentArrival: query.recentArrival,
       }
     }
 
