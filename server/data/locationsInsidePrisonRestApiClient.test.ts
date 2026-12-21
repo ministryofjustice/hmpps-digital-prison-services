@@ -94,11 +94,11 @@ describe('LocationsInsidePrisonRestApiClient', () => {
       expect(authenticationClient.getToken).toHaveBeenCalledWith(username)
     })
 
-    it('should only retry once', async () => {
-      fakeApi.get('/prison/roll-count/LEI/summary').times(3).reply(504)
+    it('should not retry', async () => {
+      fakeApi.get('/prison/roll-count/LEI/summary').reply(504)
+      mockSuccessfulGet('/prison/roll-count/LEI/summary', prisonEstablishmentRollSummaryMock)
 
       await expect(client.getPrisonRollCountSummary('LEI', username)).rejects.toMatchObject({ responseStatus: 504 })
-      expect(nock.pendingMocks()).toHaveLength(1)
     })
   })
 })

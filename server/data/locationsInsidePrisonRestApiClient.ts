@@ -22,23 +22,25 @@ export default class LocationsInsidePrisonRestApiClient extends RestClient imple
     )
   }
 
-  // The homepage waits for the calls below, so they are only retried once
+  // The homepage waits for the calls below and can do without them, so they are not retried
 
-  async getPrisonConfiguration(prisonId: string, username: string): Promise<PrisonConfiguration | null> {
-    try {
-      return await this.get<PrisonConfiguration>(
-        { path: `/prison-configuration/${prisonId}`, retries: 1 },
-        asSystem(username),
-      )
-    } catch (error) {
-      if (error.responseStatus === 404) return null
-      throw error
-    }
+  getPrisonConfiguration(prisonId: string, username: string): Promise<PrisonConfiguration | null> {
+    return this.get<PrisonConfiguration | null>(
+      {
+        path: `/prison-configuration/${prisonId}`,
+        retries: 0,
+        errorHandler: (path, method, error) => {
+          if (error.responseStatus === 404) return null
+          return this.handleError(path, method, error)
+        },
+      },
+      asSystem(username),
+    )
   }
 
   getPrisonRollCountSummary(prisonId: string, username: string): Promise<EstablishmentRollSummary> {
     return this.get<EstablishmentRollSummary>(
-      { path: `/prison/roll-count/${prisonId}/summary`, retries: 1 },
+      { path: `/prison/roll-count/${prisonId}/summary`, retries: 0 },
       asSystem(username),
     )
   }
