@@ -103,6 +103,35 @@ context('Homepage (with FE Components services)', () => {
     })
   })
 
+  context('Today - prison using the residential locations service', () => {
+    beforeEach(() => {
+      cy.task('stubPrisonConfiguration', { prisonCode: 'MDI', resiLocationServiceActive: 'ACTIVE' })
+      cy.setupComponentsData({ caseLoads: [caseloadMDI] })
+    })
+
+    it('should display figures from the locations API', () => {
+      cy.task('stubLocationsRollCountSummary', { prisonCode: 'MDI', summary: { numCurrentPopulation: 471 } })
+      cy.visit('/')
+
+      const page = Page.verifyOnPage(IndexPage)
+      page.today().populationCard().find('.today-card__count').should('have.text', '471')
+      page.today().unavailable().should('not.exist')
+    })
+
+    it('should still display the homepage if the figures cannot be loaded', () => {
+      cy.task('stubLocationsRollCountSummary', { prisonCode: 'MDI', status: 403 })
+      cy.visit('/')
+
+      const page = Page.verifyOnPage(IndexPage)
+      page.today().heading().should('be.visible')
+      page.today().unavailable().should('contain.text', 'We cannot show today’s figures right now')
+      page.today().unavailable().find('a').should('contain.text', 'Establishment roll')
+      page.today().populationCard().should('not.exist')
+      page.services().heading().should('be.visible')
+      page.whatsNew().heading().should('be.visible')
+    })
+  })
+
   context('Whats New', () => {
     it('should display whats new data', () => {
       const page = Page.verifyOnPage(IndexPage)

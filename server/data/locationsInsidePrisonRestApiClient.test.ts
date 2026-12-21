@@ -3,6 +3,7 @@ import { AuthenticationClient } from '@ministryofjustice/hmpps-rest-client'
 import config from '../config'
 import LocationsInsidePrisonRestApiClient from './locationsInsidePrisonRestApiClient'
 import LocationsApiLocation from './interfaces/prisonHierarchyDto'
+import { prisonEstablishmentRollSummaryMock } from '../mocks/prisonRollCountSummaryMock'
 
 describe('LocationsInsidePrisonRestApiClient', () => {
   let fakeApi: nock.Scope
@@ -58,6 +59,46 @@ describe('LocationsInsidePrisonRestApiClient', () => {
 
       expect(result).toEqual(mockResponse)
       expect(authenticationClient.getToken).toHaveBeenCalled()
+    })
+  })
+
+  describe('getPrisonConfiguration', () => {
+    it('should return data from API', async () => {
+      const configuration = { prisonId: 'LEI', resiLocationServiceActive: 'ACTIVE' }
+      mockSuccessfulGet('/prison-configuration/LEI', configuration)
+
+      await expect(client.getPrisonConfiguration('LEI', username)).resolves.toEqual(configuration)
+      expect(authenticationClient.getToken).toHaveBeenCalledWith(username)
+    })
+
+    it('should return null if the prison has no configuration', async () => {
+      fakeApi.get('/prison-configuration/LEI').reply(404)
+
+      await expect(client.getPrisonConfiguration('LEI', username)).resolves.toBeNull()
+    })
+
+    it('should throw other errors', async () => {
+      fakeApi.get('/prison-configuration/LEI').reply(403)
+
+      await expect(client.getPrisonConfiguration('LEI', username)).rejects.toMatchObject({ responseStatus: 403 })
+    })
+  })
+
+  describe('getPrisonRollCountSummary', () => {
+    it('should return data from API', async () => {
+      mockSuccessfulGet('/prison/roll-count/LEI/summary', prisonEstablishmentRollSummaryMock)
+
+      await expect(client.getPrisonRollCountSummary('LEI', username)).resolves.toEqual(
+        prisonEstablishmentRollSummaryMock,
+      )
+      expect(authenticationClient.getToken).toHaveBeenCalledWith(username)
+    })
+
+    it('should only retry once', async () => {
+      fakeApi.get('/prison/roll-count/LEI/summary').times(3).reply(504)
+
+      await expect(client.getPrisonRollCountSummary('LEI', username)).rejects.toMatchObject({ responseStatus: 504 })
+      expect(nock.pendingMocks()).toHaveLength(1)
     })
   })
 })
