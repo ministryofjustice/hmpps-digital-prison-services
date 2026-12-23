@@ -70,17 +70,15 @@ gotenberg:
 
   image:
     repository: gotenberg/gotenberg
-    tag: 8.17
+    tag: 9
     port: 3000
 
   containerCommand: [ "gotenberg" ]
   containerArgs:
     [
       "--chromium-ignore-certificate-errors",
-      "--pdfengines-merge-engines=pdftk",
       "--libreoffice-disable-routes",
-      "--webhook-disable",
-      "--prometheus-disable-collect"
+      "--webhook-disable"
     ]
 
   ingress:
