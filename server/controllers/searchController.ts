@@ -26,7 +26,7 @@ import PrisonerSearchService from '../services/prisonerSearchService'
 import globalSearchDateValidator from '../utils/globalSearchDateValidator'
 import { formatDate } from '../utils/dateHelpers'
 import MetricsService from '../services/metricsService'
-import AuditService from '../services/auditService'
+import AuditService, { AuditOutcome } from '../services/auditService'
 
 interface GlobalSearchQueryString {
   page: number
@@ -83,12 +83,27 @@ export default class SearchController {
         const { view, alerts, sort, term, location } = queryParams
         const selectedAlerts = alerts && alerts.map(alert => alert.split(',')).flat()
 
+        const auditBase = { username: res.locals.user.username, requestId: req.id }
+
+        await this.auditService.auditPrisonerSearch({
+          ...auditBase,
+          searchDetails: { query: queryParams },
+          outcome: AuditOutcome.ATTEMPT,
+        })
+
         // Perform the search
         const { results, listMetadata } = await this.performLocationSearch(
           req.middleware.clientToken,
           res.locals.user,
           queryParams,
-        )
+        ).catch(async error => {
+          await this.auditService.auditPrisonerSearch({
+            ...auditBase,
+            searchDetails: { query: queryParams },
+            outcome: AuditOutcome.FAILURE,
+          })
+          throw error
+        })
 
         this.metricsService.trackPrisonerSearchQuery({
           offenderNos: results.map(({ prisonerNumber }) => prisonerNumber),
@@ -96,8 +111,8 @@ export default class SearchController {
           user: res.locals.user,
         })
 
-        this.auditService.auditPrisonerSearch({
-          username: res.locals.user.username,
+        await this.auditService.auditPrisonerSearch({
+          ...auditBase,
           requestId: req.id,
           searchDetails: {
             query: queryParams,
@@ -109,6 +124,7 @@ export default class SearchController {
                   : ['number', 'image', 'profileLink', 'assignedLivingUnit'],
             },
           },
+          outcome: AuditOutcome.SUCCESS,
         })
 
         const locationOptions = [
@@ -190,7 +206,24 @@ export default class SearchController {
           }
           const openFilters = Boolean(Object.values(filters).filter(value => value && value !== 'ALL').length)
 
-          const { results, listMetadata, errors } = await this.performGlobalSearch(req, res, filters)
+          const auditBase = { username: res.locals.user.username, requestId: req.id }
+
+          await this.auditService.auditGlobalSearch({
+            ...auditBase,
+            searchDetails: { query: globalSearchQuery },
+            outcome: AuditOutcome.ATTEMPT,
+          })
+
+          const { results, listMetadata, errors } = await this.performGlobalSearch(req, res, filters).catch(
+            async error => {
+              await this.auditService.auditGlobalSearch({
+                ...auditBase,
+                searchDetails: { query: globalSearchQuery },
+                outcome: AuditOutcome.FAILURE,
+              })
+              throw error
+            },
+          )
 
           this.metricsService.trackGlobalSearchQuery({
             offenderNos: results.map(({ prisonerNumber }) => prisonerNumber),
@@ -199,7 +232,7 @@ export default class SearchController {
             searchText,
           })
 
-          this.auditService.auditGlobalSearch({
+          await this.auditService.auditGlobalSearch({
             username: res.locals.user.username,
             requestId: req.id,
             searchDetails: {
@@ -218,6 +251,7 @@ export default class SearchController {
                   .map(({ prisonerNumber }) => prisonerNumber),
               },
             },
+            outcome: errors?.length ? AuditOutcome.FAILURE : AuditOutcome.SUCCESS,
           })
 
           req.session.prisonerNumberImagesPermitted = results

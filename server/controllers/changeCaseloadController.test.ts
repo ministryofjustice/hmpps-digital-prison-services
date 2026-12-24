@@ -5,12 +5,14 @@ import ChangeCaseloadController from './changeCaseloadController'
 import { UserService } from '../services'
 import config from '../config'
 import { mockCaseload } from '../mocks/caseloadMock'
+import AuditService from '../services/auditService'
 
 jest.mock('../../logger')
 
 describe('ChangeCaseloadController', () => {
   let controller: ChangeCaseloadController
   let userService: UserService
+  const auditService = { auditCaseloadChange: jest.fn() } as unknown as AuditService
 
   const kirkham = mockCaseload('KMI', 'Kirkham')
   const moorland = mockCaseload('MDI', 'Moorland')
@@ -57,7 +59,7 @@ describe('ChangeCaseloadController', () => {
       setActiveCaseload: jest.fn(),
     } as unknown as UserService
 
-    controller = new ChangeCaseloadController(userService)
+    controller = new ChangeCaseloadController(userService, auditService)
   })
 
   describe('get', () => {
