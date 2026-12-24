@@ -209,4 +209,24 @@ export default class AuditService {
       details: { caseloadId },
     })
   }
+
+  public async auditPrisonerImageView({
+    username,
+    requestId,
+    prisonerNumber,
+    outcome = AuditOutcome.SUCCESS,
+  }: {
+    username: string
+    requestId: string
+    prisonerNumber: string
+    outcome?: AuditOutcome
+  }) {
+    await this.sendAuditEvent({
+      what: `VIEW_PRISONER_IMAGE_${outcome}`,
+      who: username,
+      correlationId: requestId,
+      subjectType: SubjectType.PRISONER_ID,
+      subjectId: prisonerNumber,
+    })
+  }
 }

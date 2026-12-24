@@ -17,7 +17,7 @@ export function standardGetPaths(path: string): boolean {
 
 export default function routes(services: Services): Router {
   const router = Router()
-  const commonApiRoutes = new CommonApiRoutes(services.dataAccess.prisonApiClientBuilder)
+  const commonApiRoutes = new CommonApiRoutes(services.dataAccess.prisonApiClientBuilder, services.auditService)
 
   const homepageController = new HomepageController(
     services.contentfulService,
@@ -75,9 +75,13 @@ export default function routes(services: Services): Router {
   router.post('/change-caseload', changeCaseloadController.post())
 
   // Redirect routes
-  router.get('/establishment-roll{*path}', (_req, res) => {
-    res.render('pages/establishmentRollHasMoved', { establishmentRollUrl: config.apis.establishmentRoll.ui_url })
-  })
+  router.get(
+    '/establishment-roll{*path}',
+    auditPageView(services.auditService, 'ESTABLISHMENT_ROLL_MOVED'),
+    (_req, res) => {
+      res.render('pages/establishmentRollHasMoved', { establishmentRollUrl: config.apis.establishmentRoll.ui_url })
+    },
+  )
 
   return router
 }
