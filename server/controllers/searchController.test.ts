@@ -5,7 +5,7 @@ import config from '../config'
 import type PrisonerSearchService from '../services/prisonerSearchService'
 import type GlobalSearchService from '../services/globalSearchService'
 import type MetricsService from '../services/metricsService'
-import type AuditService from '../services/auditService'
+import AuditService, { AuditOutcome } from '../services/auditService'
 import type Prisoner from '../data/interfaces/prisoner'
 import type { HmppsError } from '../data/interfaces/hmppsError'
 import type { PrisonUser } from '../interfaces/hmppsUser'
@@ -407,6 +407,7 @@ describe('SearchController', () => {
             },
           },
           username: 'USER_NAME',
+          outcome: AuditOutcome.SUCCESS,
         })
       })
     })
@@ -958,6 +959,7 @@ describe('SearchController', () => {
 
           expect(auditService.auditGlobalSearch).toHaveBeenCalledWith({
             username: user.username,
+            outcome: AuditOutcome.SUCCESS,
             requestId: 1234,
             searchDetails: {
               query: {
