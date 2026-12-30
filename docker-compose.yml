@@ -25,7 +25,7 @@ services:
       - '6379:6379'
 
   gotenberg:
-    image: gotenberg/gotenberg:8
+    image: gotenberg/gotenberg:9
     ports:
       - '3100:3000'
 

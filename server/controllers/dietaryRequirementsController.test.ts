@@ -1,5 +1,5 @@
 import type { Request, Response } from 'express'
-import AuditService from '../services/auditService'
+import AuditService, { AuditOutcome } from '../services/auditService'
 import DietReportingService from '../services/dietReportingService'
 import PdfRenderingService from '../services/pdfRenderingService'
 import auditServiceMock from '../test/mocks/auditServiceMock'
@@ -63,10 +63,17 @@ describe('DietaryRequirementsController', () => {
       const handler = controller.get()
       await handler(req, res, jest.fn())
 
-      expect(auditService.auditDietReportView).toHaveBeenCalledWith({
+      expect(auditService.auditDietReportView).toHaveBeenNthCalledWith(1, {
         prisonId: 'LEI',
         requestId: 'abc-123',
         username: 'USER_NAME',
+        outcome: AuditOutcome.ATTEMPT,
+      })
+      expect(auditService.auditDietReportView).toHaveBeenNthCalledWith(2, {
+        prisonId: 'LEI',
+        requestId: 'abc-123',
+        username: 'USER_NAME',
+        outcome: AuditOutcome.SUCCESS,
       })
     })
 
@@ -485,10 +492,17 @@ describe('DietaryRequirementsController', () => {
       const handler = controller.printAll()
       await handler(req, res, jest.fn())
 
-      expect(auditService.auditDietReportPrint).toHaveBeenCalledWith({
+      expect(auditService.auditDietReportPrint).toHaveBeenNthCalledWith(1, {
         prisonId: 'LEI',
         requestId: 'abc-123',
         username: 'USER_NAME',
+        outcome: AuditOutcome.ATTEMPT,
+      })
+      expect(auditService.auditDietReportPrint).toHaveBeenNthCalledWith(2, {
+        prisonId: 'LEI',
+        requestId: 'abc-123',
+        username: 'USER_NAME',
+        outcome: AuditOutcome.SUCCESS,
       })
     })
 

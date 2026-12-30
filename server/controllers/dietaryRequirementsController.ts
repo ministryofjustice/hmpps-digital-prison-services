@@ -10,7 +10,7 @@ import {
 } from '../data/interfaces/healthAndMedicationApiClient'
 import DietReportingService from '../services/dietReportingService'
 import PdfRenderingService from '../services/pdfRenderingService'
-import AuditService from '../services/auditService'
+import AuditService, { AuditOutcome } from '../services/auditService'
 
 export default class DietaryRequirementsController {
   constructor(
@@ -65,6 +65,13 @@ export default class DietaryRequirementsController {
         },
       }
 
+      const auditBase = { username: res.locals.user.username, prisonId, requestId: req.id }
+
+      await this.auditService.auditDietReportView({
+        ...auditBase,
+        outcome: AuditOutcome.ATTEMPT,
+      })
+
       const [resp, filters] = await Promise.all([
         this.dietReportingService.getDietaryRequirementsForPrison(clientToken, prisonId, queryParams),
         fetchFacetedFilters(queryParams, f =>
@@ -72,16 +79,21 @@ export default class DietaryRequirementsController {
             ? this.dietReportingService.getDietaryFiltersForPrison(clientToken, prisonId, f)
             : this.dietReportingService.getDietaryFiltersForPrison(clientToken, prisonId),
         ),
-      ])
+      ]).catch(async error => {
+        await this.auditService.auditDietReportView({
+          ...auditBase,
+          outcome: AuditOutcome.FAILURE,
+        })
+        throw error
+      })
 
       delete queryParams.page
 
       const listMetadata = generateListMetadata(resp, queryParams, 'result', true)
 
       await this.auditService.auditDietReportView({
-        username: res.locals.user.username,
-        prisonId,
-        requestId: req.id,
+        ...auditBase,
+        outcome: AuditOutcome.SUCCESS,
       })
 
       const filterOptions = {
@@ -166,7 +178,18 @@ export default class DietaryRequirementsController {
       const { clientToken } = req.middleware
       const prisonId = res.locals.user.activeCaseLoadId
 
+      const auditBase = { username: res.locals.user.username, prisonId, requestId: req.id }
+
+      await this.auditService.auditDietReportPrint({
+        ...auditBase,
+        outcome: AuditOutcome.ATTEMPT,
+      })
+
       if (!userHasRoles([Role.DietAndAllergiesReport], res.locals.user.userRoles)) {
+        await this.auditService.auditDietReportPrint({
+          ...auditBase,
+          outcome: AuditOutcome.FAILURE,
+        })
         return res.render('notFound', { url: '/' })
       }
 
@@ -176,16 +199,22 @@ export default class DietaryRequirementsController {
       const [resp, filters] = await Promise.all([
         this.dietReportingService.getDietaryRequirementsForPrison(clientToken, prisonId, queryParams),
         this.dietReportingService.getDietaryFiltersForPrison(clientToken, prisonId),
-      ])
+      ]).catch(async error => {
+        await this.auditService.auditDietReportPrint({
+          ...auditBase,
+          outcome: AuditOutcome.FAILURE,
+        })
+        throw error
+      })
+
       const datetime = format(new Date(), `cccc d MMMM yyyy 'at' HH:mm`)
 
       const getAppliedFilters = (applied: string[], available: { value: string; name: string }[]) =>
         applied?.map(value => available?.find(f => f.value === value)?.name).filter(Boolean) ?? []
 
       await this.auditService.auditDietReportPrint({
-        username: res.locals.user.username,
-        prisonId,
-        requestId: req.id,
+        ...auditBase,
+        outcome: AuditOutcome.SUCCESS,
       })
 
       return this.pdfReportingService.renderDietReport(res, {
