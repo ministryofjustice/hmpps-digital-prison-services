@@ -53,6 +53,7 @@ export default class IndexPage extends Page {
       populationCard: () => todaySection().find('[data-qa=today-current-population-card]'),
       inTodayCard: () => todaySection().find('[data-qa=today-in-card]'),
       outTodayCard: () => todaySection().find('[data-qa=today-out-card]'),
+      unavailable: () => todaySection().find('[data-qa=homepage-today-unavailable]'),
     }
   }
 

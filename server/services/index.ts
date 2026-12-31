@@ -30,7 +30,11 @@ export const services = () => {
   } = dataAccess
 
   const userService = new UserService(prisonApiClientBuilder, locationsInsidePrisonApiClientBuilder)
-  const establishmentRollService = new EstablishmentRollService(prisonApiClientBuilder)
+  const establishmentRollService = new EstablishmentRollService(
+    prisonApiClientBuilder,
+    locationsInsidePrisonApiClientBuilder,
+    new HmppsCache<boolean>(config.cache.prisonConfigurationTtl),
+  )
 
   const serviceData = new ServiceData()
 

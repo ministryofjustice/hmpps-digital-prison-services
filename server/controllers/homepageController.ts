@@ -1,4 +1,4 @@
-import { RequestHandler } from 'express'
+import { Request, RequestHandler, Response } from 'express'
 import { Role } from '../enums/role'
 import config from '../config'
 import { userHasRoles } from '../utils/utils'
@@ -7,6 +7,8 @@ import EstablishmentRollService from '../services/establishmentRollService'
 import ServiceData from './ServiceData'
 import HmppsCache from '../middleware/hmppsCache'
 import { WhatsNewData } from '../data/interfaces/whatsNewData'
+import logger from '../../logger'
+import EstablishmentRollSummary from '../services/interfaces/establishmentRollService/EstablishmentRollSummary'
 
 /**
  * Parse requests for homepage routes and orchestrate response
@@ -47,9 +49,7 @@ export default class HomepageController {
         this.whatsNewCache.wrap(`whatsNew__${activeCaseLoadId}`, () =>
           this.contentfulService.getWhatsNewPosts(1, 3, 0, activeCaseLoadId),
         ),
-        userHasPrisonCaseLoad
-          ? this.establishmentRollService.getEstablishmentRollSummary(req.middleware.clientToken, activeCaseLoadId)
-          : {},
+        userHasPrisonCaseLoad ? this.getTodayData(req, res) : null,
       ])
 
       res.render('pages/index', {
@@ -64,6 +64,21 @@ export default class HomepageController {
         userHasPrisonCaseLoad,
         showServicesOutage,
       })
+    }
+  }
+
+  /** The rest of the homepage is still useful without these figures, so a failure must not stop it from loading */
+  private async getTodayData(req: Request, res: Response): Promise<EstablishmentRollSummary | null> {
+    const { activeCaseLoadId, username } = res.locals.user
+    try {
+      return await this.establishmentRollService.getEstablishmentRollSummary(
+        req.middleware.clientToken,
+        activeCaseLoadId,
+        username,
+      )
+    } catch (error) {
+      logger.error(error, `Failed to retrieve roll figures for: ${activeCaseLoadId}`)
+      return null
     }
   }
 

@@ -176,6 +176,7 @@ export default {
   cache: {
     whatsNewTtl: Number(get('WHATS_NEW_CACHE_TTL', 10)),
     outageBannerTtl: Number(get('OUTAGE_BANNER_CACHE_TTL', 1)),
+    prisonConfigurationTtl: Number(get('PRISON_CONFIGURATION_CACHE_TTL', 5)),
   },
   features: {
     highProfilePrisonersEnabled: get('HIGH_PROFILE_PRISONERS_ENABLED', 'false') === 'true',

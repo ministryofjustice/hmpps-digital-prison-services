@@ -1,5 +1,6 @@
 <section class="dps-homepage-today" data-qa="homepage-today-section">
     <h2 class="govuk-heading-m">Today in {{ user.activeCaseLoad.description }}</h2>
+    {% if todayData %}
     <div class="today-card-container">
         <div class="today-card" data-qa="today-unlock-roll-card">
             <h3 class="govuk-heading-s">Today’s unlock roll</h3>
@@ -27,4 +28,9 @@
             </div>
         </div>
     </div>
+    {% else %}
+    <div class="govuk-inset-text govuk-!-margin-top-3 govuk-!-margin-bottom-3" data-qa="homepage-today-unavailable">
+        <p class="govuk-body">We cannot show today’s figures right now. Try again later, or go to <a href="{{ config.apis.establishmentRoll.ui_url }}" class="govuk-link govuk-link--no-visited-state">Establishment roll</a>.</p>
+    </div>
+    {% endif %}
 </section>

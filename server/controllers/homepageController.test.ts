@@ -47,6 +47,7 @@ describe('Homepage Controller', () => {
           staffId,
           caseLoads: [caseloadLEI],
           token: 'USER_TOKEN',
+          username: 'USER1',
           activeCaseLoadId,
         } as PrisonUser,
       },
@@ -54,7 +55,7 @@ describe('Homepage Controller', () => {
       redirect: jest.fn(),
     } as unknown as Response
 
-    establishmentRollService = new EstablishmentRollService(null)
+    establishmentRollService = new EstablishmentRollService(null, null, null)
     serviceData = new ServiceData()
     establishmentRollService.getEstablishmentRollSummary = jest.fn(async () => prisonEstablishmentRollSummaryMock)
 
@@ -115,10 +116,22 @@ describe('Homepage Controller', () => {
       it('should get homepage data', async () => {
         await controller.displayHomepage()(req, res, next)
 
-        expect(establishmentRollService.getEstablishmentRollSummary).toHaveBeenCalled()
+        expect(establishmentRollService.getEstablishmentRollSummary).toHaveBeenCalledWith(
+          'CLIENT_TOKEN',
+          activeCaseLoadId,
+          'USER1',
+        )
         expect(contentfulService.getWhatsNewPosts).toHaveBeenCalled()
         expect(contentfulService.getOutageBanner).toHaveBeenCalled()
         expect(res.render).toHaveBeenCalledWith('pages/index', defaultOutput)
+      })
+
+      it('should still display the homepage if the roll figures cannot be loaded', async () => {
+        establishmentRollService.getEstablishmentRollSummary = jest.fn().mockRejectedValue(new Error('some error'))
+
+        await controller.displayHomepage()(req, res, next)
+
+        expect(res.render).toHaveBeenCalledWith('pages/index', { ...defaultOutput, todayData: null })
       })
     })
 
